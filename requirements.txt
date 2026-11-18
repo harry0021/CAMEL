@@ -1,0 +1,12 @@
+torch==2.5.1+cu118
+torchvision==0.20.1+cu118
+transformers==4.57.1
+accelerate
+pillow
+av==12.3.0
+einops
+qwen-vl-utils
+openai
+protobuf
+sentencepiece
+torchcodec==0.1.0
