@@ -1,0 +1,16 @@
+{
+  "description": "Mapping between motif-family names used in the released code and data files (code_name, as stored in the `family` field of the JSONL examples and in val_guidance.json) and the abbreviated names used in the paper and supplementary material (paper_name). The tier and ordering follow the paper's three-tier motif taxonomy.",
+  "families": [
+    {"code_name": "detail",    "paper_name": "det",  "tier": 1, "meaning": "Single-hop intra-event attribute/action perception"},
+    {"code_name": "with",      "paper_name": "with", "tier": 1, "meaning": "Single-hop intra-event entity co-occurrence"},
+    {"code_name": "relation",  "paper_name": "rel",  "tier": 1, "meaning": "Single-hop intra-event directed interaction"},
+    {"code_name": "count",     "paper_name": "cnt",  "tier": 1, "meaning": "Single-hop intra-event counting with adjacent distractors"},
+    {"code_name": "count_far", "paper_name": "wcnt", "tier": 1, "meaning": "Single-hop intra-event counting with wide-margin distractors"},
+    {"code_name": "first",     "paper_name": "fst",  "tier": 2, "meaning": "Two-hop cross-event entity debut ordering"},
+    {"code_name": "later",     "paper_name": "nxt",  "tier": 2, "meaning": "Two-hop cross-event action progression"},
+    {"code_name": "change",    "paper_name": "chg",  "tier": 2, "meaning": "Two-hop cross-event state/attribute transition"},
+    {"code_name": "act_after", "paper_name": "post", "tier": 2, "meaning": "Two-hop cross-event subsequent interaction"},
+    {"code_name": "order",     "paper_name": "ord",  "tier": 3, "meaning": "Multi-hop chronological event ordering"},
+    {"code_name": "between",   "paper_name": "btw",  "tier": 3, "meaning": "Multi-hop intermediate event interpolation"}
+  ]
+}
