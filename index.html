@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAMEL: Capability-Aware Motif Self-Evolution for Video LLMs</title>
+<meta name="description" content="CAMEL is a closed-loop self-evolution framework for Video LLMs that unifies spatio-temporal task construction and capability diagnosis through 11 shared graph motifs using only unlabeled videos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f8fafc;
+    --bg-subtle: #f1f5f9;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+
+    --brand: #1d4ed8;
+    --brand-dark: #1e3a8a;
+    --brand-soft: #eff6ff;
+    --brand-border: #bfdbfe;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --teal-border: #99f6e4;
+
+    --t1: #1d4ed8;
+    --t1-bg: #eff6ff;
+    --t1-border: #bfdbfe;
+
+    --t2: #0f766e;
+    --t2-bg: #ecfdf5;
+    --t2-border: #a7f3d0;
+
+    --t3: #b45309;
+    --t3-bg: #fffbeb;
+    --t3-border: #fde68a;
+
+    --hit: #15803d;
+    --hit-bg: #ecfdf5;
+    --hit-border: #bbf7d0;
+
+    --miss: #be123c;
+    --miss-bg: #fff1f2;
+    --miss-border: #fecdd3;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 20px 48px -12px rgba(15, 23, 42, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .container {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+
+  .container-narrow {
+    width: min(920px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+
+  /* Sticky Navbar */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  }
+  .navbar-inner {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-links a {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-links a:hover,
+  .nav-links a.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+    text-decoration: none;
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .nav-icon-btn:hover {
+    border-color: var(--brand-border);
+    background: var(--brand-soft);
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 58px 0 48px;
+    background:
+      radial-gradient(760px 360px at 50% -10%, rgba(59, 130, 246, 0.12) 0%, transparent 70%),
+      radial-gradient(480px 260px at 85% 15%, rgba(15, 118, 110, 0.09) 0%, transparent 70%),
+      linear-gradient(180deg, #f8fbff 0%, #ffffff 68%);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, transparent 75%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, transparent 75%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    text-align: center;
+  }
+  .venue-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--brand-border);
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 20px;
+  }
+  .venue-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  h1.paper-title {
+    font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4.6vw, 52px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    margin: 0 auto 16px;
+    max-width: 960px;
+    color: var(--ink);
+  }
+  .title-accent {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-subtitle {
+    max-width: 760px;
+    margin: 0 auto 26px;
+    font-size: 17px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  /* Action Pill Buttons */
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 34px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--line-strong);
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    cursor: pointer;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--brand-border);
+    color: var(--brand);
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #ffffff;
+  }
+  .btn-primary:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+  }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* Key Highlights Strip */
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  .metric-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .metric-card:hover {
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-md);
+  }
+  .metric-value {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--brand);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .metric-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* Sections */
+  section {
+    padding: 64px 0;
+    scroll-margin-top: 64px;
+  }
+  section.alt {
+    background: var(--bg-alt);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .section-head {
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto 32px;
+  }
+  .section-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 8px;
+  }
+  h2.section-title {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(26px, 3.2vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .section-desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  /* Motivation / Comparison */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .compare-box {
+    border-radius: var(--radius-lg);
+    padding: 24px 26px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    box-shadow: var(--shadow-sm);
+  }
+  .compare-box.old {
+    border-top: 3px solid var(--miss);
+    background: linear-gradient(180deg, #fffafa 0%, #ffffff 40%);
+  }
+  .compare-box.ours {
+    border-top: 3px solid var(--teal);
+    background: linear-gradient(180deg, #f3fdfa 0%, #ffffff 40%);
+  }
+  .compare-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .compare-box.old .compare-badge { color: var(--miss); }
+  .compare-box.ours .compare-badge { color: var(--teal); }
+  .compare-box h3 {
+    margin: 0 0 14px;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .bullet-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 11px;
+  }
+  .bullet-list li {
+    font-size: 14.5px;
+    color: var(--ink-2);
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.55;
+  }
+  .bullet-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .compare-box.old .bullet-list li::before { background: var(--miss); }
+  .compare-box.ours .bullet-list li::before { background: var(--teal); }
+  .bullet-list strong { color: var(--ink); }
+
+  /* Abstract */
+  .abstract-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 32px 36px;
+    box-shadow: var(--shadow-sm);
+    font-size: 16.5px;
+    line-height: 1.78;
+    color: var(--ink-2);
+    text-align: justify;
+  }
+  .abstract-card p { margin: 0 0 14px; }
+  .abstract-card p:last-child { margin-bottom: 0; }
+  .abstract-card strong { color: var(--ink); font-weight: 600; }
+
+  /* Figures */
+  .figure-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-md);
+  }
+  .figure-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+    cursor: zoom-in;
+  }
+  .figure-wrap img {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+  }
+  .zoom-hint {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    pointer-events: none;
+  }
+  .figure-wrap:hover .zoom-hint { opacity: 1; }
+  .figure-caption {
+    margin: 12px 4px 2px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .figure-caption strong { color: var(--ink); }
+
+  /* Method Cards */
+  .method-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 24px;
+  }
+  .method-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+  .step-num span {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #1d4ed8, #0f766e);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .method-card h3 {
+    margin: 0;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .method-card p {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    line-height: 1.58;
+  }
+  .formula-box {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.2px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .tier-stack {
+    display: grid;
+    gap: 8px;
+  }
+  .tier-box {
+    border-radius: 10px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+  }
+  .tier-box b { display: block; font-size: 12.5px; margin-bottom: 5px; }
+  .tier-box.t1 { background: var(--t1-bg); border-color: var(--t1-border); color: var(--brand-dark); }
+  .tier-box.t2 { background: var(--t2-bg); border-color: var(--t2-border); color: #115e59; }
+  .tier-box.t3 { background: var(--t3-bg); border-color: var(--t3-border); color: #78350f; }
+  .motif-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .mchip {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+  }
+
+  /* Examples (ST-KG + Compiled MCQs) */
+  .case-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    box-shadow: var(--shadow-md);
+  }
+  .case-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .case-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-border);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .case-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+  .mini-btn:hover {
+    border-color: var(--brand-border);
+    background: var(--brand-soft);
+    color: var(--brand);
+    text-decoration: none;
+  }
+  .stkg-stage {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    background: #ffffff;
+    margin-bottom: 14px;
+  }
+  .stkg-summary {
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin: 0 0 22px;
+  }
+  .stkg-summary code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    background: var(--bg-subtle);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--ink);
+  }
+  .compiled-heading {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .mcq-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .mcq-card {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--bg-alt);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mcq-card.t1 { border-top: 3px solid var(--t1); background: linear-gradient(180deg, #f5f9ff 0%, #ffffff 35%); }
+  .mcq-card.t2 { border-top: 3px solid var(--t2); background: linear-gradient(180deg, #f2fcf9 0%, #ffffff 35%); }
+  .mcq-card.t3 { border-top: 3px solid var(--t3); background: linear-gradient(180deg, #fffcf2 0%, #ffffff 35%); }
+  .mcq-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mcq-tier {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .mcq-card.t1 .mcq-tier { background: var(--t1-bg); color: var(--t1); }
+  .mcq-card.t2 .mcq-tier { background: var(--t2-bg); color: var(--t2); }
+  .mcq-card.t3 .mcq-tier { background: var(--t3-bg); color: var(--t3); }
+  .mcq-motif {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .mcq-q {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .mcq-opts {
+    display: grid;
+    gap: 6px;
+  }
+  .mcq-opt {
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    line-height: 1.4;
+  }
+  .mcq-opt.correct {
+    background: var(--hit-bg);
+    border-color: var(--hit-border);
+    color: var(--hit);
+    font-weight: 700;
+  }
+  .mcq-grounding {
+    margin: auto 0 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.48;
+  }
+  .mcq-grounding code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+
+  /* Results & Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 26px;
+  }
+  .tab-btn {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover {
+    border-color: var(--brand-border);
+    color: var(--brand);
+  }
+  .tab-btn.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.22s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .table-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  table.academic {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    min-width: 820px;
+  }
+  table.academic th,
+  table.academic td {
+    padding: 9px 9px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.academic th:first-child,
+  table.academic td:first-child {
+    text-align: left;
+    padding-left: 16px;
+  }
+  table.academic thead th {
+    background: #f8fafc;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 12.2px;
+  }
+  table.academic thead tr.subhead th {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 11.5px;
+    padding-top: 5px;
+    padding-bottom: 7px;
+    border-bottom: 2px solid var(--line-strong);
+  }
+  table.academic tr.group-row td {
+    background: #f1f5f9;
+    color: var(--ink-2);
+    font-style: italic;
+    font-size: 12.2px;
+    font-weight: 600;
+    padding: 7px 16px;
+    text-align: left;
+  }
+  table.academic tbody tr:hover:not(.group-row) {
+    background: #f8fafc;
+  }
+  table.academic tr.ours-row {
+    background: var(--brand-soft);
+  }
+  table.academic tr.ours-row:hover {
+    background: #e0edff;
+  }
+  table.academic tr.ours-peak {
+    background: #dbeafe;
+  }
+  table.academic tr.ours-row td:first-child,
+  table.academic tr.ours-peak td:first-child {
+    color: var(--brand-dark);
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+  table.academic tr.sep-top td {
+    border-top: 1.5px solid var(--line-strong);
+  }
+  table.academic.wrap-cells td {
+    white-space: normal;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.48;
+  }
+  table.academic.wrap-cells td:nth-child(1),
+  table.academic.wrap-cells td:nth-child(2),
+  table.academic.wrap-cells td:nth-child(3) {
+    white-space: nowrap;
+  }
+  .best { font-weight: 800; color: var(--ink); }
+  .muted-cell { color: var(--muted); }
+  .delta-pos {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--hit);
+    margin-left: 3px;
+  }
+  .delta-neg {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-left: 3px;
+  }
+  .table-foot {
+    padding: 13px 18px;
+    font-size: 13px;
+    color: var(--muted);
+    background: #fafcff;
+    border-top: 1px solid var(--line);
+    line-height: 1.55;
+  }
+  .table-foot strong { color: var(--ink); }
+
+  .ablation-fig {
+    margin-bottom: 20px;
+  }
+
+  /* Resources + Quick Run */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .res-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .res-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand-border);
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+  }
+  .res-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .res-card:hover .res-title { color: var(--brand); }
+  .res-card p {
+    margin: 0;
+    font-size: 13.8px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .res-link-text {
+    margin-top: auto;
+    padding-top: 6px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--brand);
+  }
+
+  .code-card {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: #1e293b;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .copy-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(148, 163, 184, 0.55);
+  }
+  .copy-btn.copied {
+    background: rgba(21, 128, 61, 0.32);
+    border-color: #4ade80;
+    color: #bbf7d0;
+  }
+  pre.code-body {
+    margin: 0;
+    padding: 18px 20px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    overflow-x: auto;
+    color: #e2e8f0;
+  }
+
+  /* Footer */
+  footer {
+    padding: 32px 0 44px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-links a { color: var(--muted); font-weight: 500; }
+  .footer-links a:hover { color: var(--brand); }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: min(1360px, 96vw);
+    max-height: 90vh;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: var(--shadow-lg);
+    cursor: default;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lightbox-close:hover { background: rgba(255, 255, 255, 0.16); }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .highlights { grid-template-columns: repeat(2, 1fr); }
+    .compare-grid { grid-template-columns: 1fr; }
+    .method-cards { grid-template-columns: 1fr; }
+    .mcq-grid { grid-template-columns: 1fr; }
+    .resources-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .nav-links { display: none; }
+    .abstract-card { padding: 22px; text-align: left; }
+    .case-card { padding: 18px; }
+    .highlights { grid-template-columns: 1fr; }
+    section { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="2.5"></circle>
+            <circle cx="18" cy="6" r="2.5"></circle>
+            <circle cx="12" cy="18" r="2.5"></circle>
+            <path d="M8.5 6h7M7.3 8.1 10.7 15.8M16.7 8.1 13.3 15.8"></path>
+          </svg>
+        </span>
+        CAMEL
+      </a>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#overview">Overview</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#examples">Examples</a>
+        <a href="#results">Results</a>
+        <a href="#resources">Resources</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-icon-btn" href="Appendix.pdf" target="_blank" rel="noopener">Appendix</a>
+        <a class="nav-icon-btn" href="https://huggingface.co/Harry0021/CAMEL" target="_blank" rel="noopener">Weights</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="container hero-inner">
+        <div class="venue-pill">
+          <span class="venue-dot"></span>
+          <span>Closed-Loop Video Self-Evolution &middot; Unlabeled Videos Only</span>
+        </div>
+
+        <h1 class="paper-title">
+          <span class="title-accent">CAMEL</span>: Capability-Aware Motif Self-Evolution for Video LLMs
+        </h1>
+
+        <p class="hero-subtitle">
+          A closed-loop self-evolution framework that unifies spatio-temporal task construction and fine-grained capability diagnosis over 11 shared graph motifs&mdash;improving Video LLMs across recursive rounds without external teachers or human annotations.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/harry0021/CAMEL" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>
+            Code
+          </a>
+          <a class="btn" href="https://huggingface.co/Harry0021/CAMEL" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            Checkpoints (HF)
+          </a>
+          <a class="btn" href="Appendix.pdf" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Appendix (PDF)
+          </a>
+          <a class="btn" href="#examples">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M9 6h6M7.5 8.5 10.5 15.5M16.5 8.5 13.5 15.5"/></svg>
+            ST-KG Example
+          </a>
+          <a class="btn" href="#results">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Results
+          </a>
+        </div>
+
+        <div class="highlights">
+          <div class="metric-card">
+            <div class="metric-value">+1.30 pp</div>
+            <div class="metric-label">Video-Oasis Avg. (8B)</div>
+            <div class="metric-sub">25.90% &rarr; 27.20% at R5 on Qwen3-VL-8B; leads all 5 rounds</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">+2.72 pp</div>
+            <div class="metric-label">5-Bench Full Avg. (9B)</div>
+            <div class="metric-sub">53.13% &rarr; 55.85% on Qwen3.5-9B; +1.04pp on 27B (59.00%)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">5.2&ndash;7.2&times;</div>
+            <div class="metric-label">Tier-3 Survival vs. Free-Form</div>
+            <div class="metric-sub">ST-KG passes 55.5&ndash;68.8% of multi-hop chains under 0-frame probing</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">+14.73 pp</div>
+            <div class="metric-label">Diagnostic Mastery (R5)</div>
+            <div class="metric-sub">39.73% &rarr; 54.46% on frozen video-disjoint D<sub>val</sub> (11 motifs)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Motivation / Overview -->
+    <section id="overview">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Motivation</span>
+          <h2 class="section-title">Breaking the Self-Confirming Loop of Video RSI</h2>
+          <p class="section-desc">Conventional Questioner&ndash;Solver co-evolution decouples task generation from capability diagnosis, collapsing onto single-frame perception while mistaking self-consistency for genuine temporal mastery.</p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-box old">
+            <div class="compare-badge">Conventional Video RSI</div>
+            <h3>Self-Confirming Supervision Pitfalls</h3>
+            <ul class="bullet-list">
+              <li><strong>Single-hop task collapse:</strong> Unconstrained generation concentrates <strong>99.7&ndash;100.0%</strong> of tasks on Tier-1 perception (<code>det</code> 88.5%, <code>chg</code> 0.2%, Tier-3 0.0% across VisPlay R1&ndash;R5).</li>
+              <li><strong>Illusory self-consistency:</strong> Solver self-consistency rises (<strong>77.3% &rarr; 92.0%</strong>) even as Questioner&ndash;Solver pseudo-label agreement falls (<strong>17.3% &rarr; 8.1%</strong>).</li>
+              <li><strong>Shortcut &amp; label disguise:</strong> Free-form prompts fail <strong>64.7&ndash;66.1%</strong> of 0-frame blind probes, and semantic auditing reveals nominal Tier-3 chains collapse to <strong>2.13%</strong> true multi-hop tasks.</li>
+            </ul>
+          </div>
+
+          <div class="compare-box ours">
+            <div class="compare-badge">CAMEL Closed-Loop Framework</div>
+            <h3>Capability-Aware Motif Self-Evolution</h3>
+            <ul class="bullet-list">
+              <li><strong>Shared 11-motif capability space:</strong> Task synthesis and capability measurement refer to the exact same 3-tier ST-KG motif coordinates across videos and rounds.</li>
+              <li><strong>Two-level self-diagnosis:</strong> 0-frame blind probing removes language-prior shortcuts; frozen video-disjoint <strong>D<sub>val</sub></strong> routes training quotas toward unmastered motifs.</li>
+              <li><strong>Graph-verified GRPO:</strong> Reference answers are extracted directly from verified ST-KG fields&mdash;driving multi-round RL strictly from unlabeled videos without teachers or human labels.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section id="abstract" class="alt">
+      <div class="container-narrow">
+        <div class="section-head">
+          <span class="section-kicker">Abstract</span>
+          <h2 class="section-title">Summary</h2>
+        </div>
+        <div class="abstract-card">
+          <p>Recursive self-improvement (RSI) offers a promising paradigm for advancing video large language models (Video LLMs) through iterative task generation and self-training. However, self-generated supervision and sample-level feedback provide limited insight into the spatio-temporal reasoning structures underlying capability deficits, risking the reinforcement of familiar reasoning patterns rather than the development of underrepresented capabilities.</p>
+          <p>To address this, we propose <strong>CAMEL</strong>, a capability-aware motif self-evolution framework that unifies task construction and capability diagnosis through <strong>shared spatio-temporal graph motifs</strong>. CAMEL constructs a hierarchical spatio-temporal knowledge graph (ST-KG) and employs typed motifs to guide multi-hop task construction and fine-grained capability assessment. <strong>Motif-wise diagnosis</strong> directs supervision toward underdeveloped reasoning structures, while <strong>zero-frame blind probing</strong> filters language-prior shortcuts.</p>
+          <p>Experiments across up to five recursive rounds, three model scales (<strong>Qwen3-VL-8B-Instruct</strong>, <strong>Qwen3.5-9B</strong>, and <strong>Qwen3.5-27B</strong>), and five long-video benchmarks show that CAMEL improves overall full-benchmark and shortcut-filtered Video-Oasis averages over the base models and prior self-evolution baselines. Under a matched 32-frame budget on Qwen3-VL-8B, CAMEL outperforms Video-Zero and VisPlay across all five rounds, reaching peak gains of <strong>+0.57 pp</strong> on the full-benchmark average and <strong>+1.30 pp</strong> on the Video-Oasis average.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Method -->
+    <section id="method">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Method</span>
+          <h2 class="section-title">Unified ST-KG Grounding, Motif Diagnosis &amp; GRPO</h2>
+          <p class="section-desc">Each round updates policy &pi;<sub>&theta;</sub><sup>(t)</sup> by diagnosing motif mastery C<sup>(t&minus;1)</sup> on frozen video-disjoint D<sub>val</sub>, routing weak ST-KG subgraphs into blind-probed MCQs, and optimizing via GRPO.</p>
+        </div>
+
+        <div class="figure-card">
+          <div class="figure-wrap" data-lightbox="html/CAMEL_main.png">
+            <img src="html/CAMEL_main.png" alt="Overview of CAMEL: two-pass ST-KG construction, motif-wise capability diagnosis, deficit-guided subgraph routing, QA synthesis, and graph-verified GRPO.">
+            <span class="zoom-hint">Click to expand</span>
+          </div>
+          <p class="figure-caption">
+            <strong>Figure 1. Overview of CAMEL.</strong> <strong>(A) Knowledge grounding and capability diagnosis:</strong> Two-pass observation builds hierarchical ST-KGs from unlabeled videos and defines a shared three-tier motif space (|F| = 11), while a frozen video-disjoint probe set D<sub>val</sub> measures motif-wise mastery. <strong>(B) Deficit-guided synthesis and policy optimization:</strong> Diagnosed weaknesses steer adaptive subgraph routing and grounded MCQ compilation, zero-frame probing removes text-solvable shortcuts, and graph-verified rewards drive GRPO updates.
+          </p>
+        </div>
+
+        <div class="method-cards">
+          <article class="method-card">
+            <div class="step-num"><span>1</span> Two-Pass ST-KG Construction</div>
+            <h3>Coarse Chronicle &rarr; Fine Cards</h3>
+            <p><strong>Pass 1 (Coarse):</strong> Uniformly samples up to 128 frames (&le;0.5 fps) to segment &le;16 chronological events with persistent global entity IDs (<code>P1, P2, &hellip;</code>).</p>
+            <p><strong>Pass 2 (Fine):</strong> Locks each retained event window (up to 12 frames) to extract directed <code>acts_on</code> interactions and checkable atomic visual facts.</p>
+            <div class="formula-box">
+              Edges: before &middot; same_cand &middot; cooccur &middot; acts_on
+            </div>
+          </article>
+
+          <article class="method-card">
+            <div class="step-num"><span>2</span> Shared 3-Tier Motif Space</div>
+            <h3>11 Typed Graph Coordinates</h3>
+            <div class="tier-stack">
+              <div class="tier-box t1">
+                <b>Tier 1 &middot; 1-Hop Intra-Event (5)</b>
+                <div class="motif-chips">
+                  <span class="mchip">det</span><span class="mchip">with</span><span class="mchip">rel</span><span class="mchip">cnt</span><span class="mchip">wcnt</span>
+                </div>
+              </div>
+              <div class="tier-box t2">
+                <b>Tier 2 &middot; 2-Hop Cross-Event (4)</b>
+                <div class="motif-chips">
+                  <span class="mchip">fst</span><span class="mchip">nxt</span><span class="mchip">chg</span><span class="mchip">post</span>
+                </div>
+              </div>
+              <div class="tier-box t3">
+                <b>Tier 3 &middot; &ge;3-Hop Event Chain (2)</b>
+                <div class="motif-chips">
+                  <span class="mchip">ord</span><span class="mchip">btw</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="method-card">
+            <div class="step-num"><span>3</span> Diagnosis, Routing &amp; GRPO</div>
+            <h3>Deficit-Guided Closed Loop</h3>
+            <p><strong>Deficit routing:</strong> Lower diagnostic accuracy c<sub>f</sub><sup>(t&minus;1)</sup> raises family quota Q<sub>f</sub><sup>(t)</sup>, shifting supervision from mastered Tier-1 skills to Tier-2/3 chains:</p>
+            <div class="formula-box">
+              w<sub>f</sub><sup>(t)</sup> = max(0.05, 1 &minus; c<sub>f</sub><sup>(t&minus;1)</sup>)<br>
+              Q<sub>f</sub><sup>(t)</sup> = M &middot; w<sub>f</sub><sup>(t)</sup> / &Sigma;<sub>k</sub> w<sub>k</sub><sup>(t)</sup>
+            </div>
+            <p><strong>Blind probe &amp; GRPO:</strong> Discard any MCQ answered right in &ge;2/3 zero-frame trials; optimize &pi;<sub>&theta;</sub> with graph-verified binary rewards (G = 8 rollouts, 32 frames).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Examples -->
+    <section id="examples" class="alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Grounded Construction</span>
+          <h2 class="section-title">Examples</h2>
+        </div>
+
+        <article class="case-card">
+          <div class="case-top">
+            <span class="case-meta">Video 13144870414 &middot; Qwen3-VL-8B-Instruct &middot; Round 2 &middot; 136s</span>
+            <div class="case-controls">
+              <button class="mini-btn" type="button" data-lightbox="html/stkg_example.png">Expand Image</button>
+              <a class="mini-btn" href="stkg_example.pdf" target="_blank" rel="noopener">Open Vector PDF &nearr;</a>
+            </div>
+          </div>
+
+          <div class="stkg-stage">
+            <div class="figure-wrap" data-lightbox="html/stkg_example.png">
+              <img src="html/stkg_example.png" alt="Two-layer Spatio-Temporal Knowledge Graph for video 13144870414: top coarse chronicle C1 to C8, bottom kept fine cards F1 C3, F2 C6, and F3 C8.">
+              <span class="zoom-hint">Click to expand</span>
+            </div>
+          </div>
+
+          <p class="stkg-summary">
+            <strong>Two-layer ST-KG before fusion (Appendix Fig., video <code>13144870414</code>):</strong>
+            <strong>Top (Coarse Pass 1):</strong> whole-video chronicle of eight events (<code>C1</code>&ndash;<code>C8</code>) linking persistent entities (<code>man</code>, <code>baby</code>, <code>dog</code>) via <code>before</code>, <code>same_cand</code>, and <code>cooccur</code> edges.
+            <strong>Bottom (Fine Pass 2):</strong> close-up inspection of every event keeps three cards (<code>F1&middot;C3</code>, <code>F2&middot;C6</code>, <code>F3&middot;C8</code>) that contribute directed <code>acts_on</code> predicates and italic atomic facts (<code>playpen</code>, <code>tiled floor</code>, <code>green bowtie</code> on the stuffed dinosaur); the other five events returned no atomic fact and were dropped. Fusion then merges both layers into G<sub>V</sub> for deterministic MCQ compilation.
+          </p>
+
+          <h3 class="compiled-heading">Compiled Multi-Tier Questions from This ST-KG</h3>
+          <div class="mcq-grid">
+            <div class="mcq-card t1">
+              <div class="mcq-head">
+                <span class="mcq-tier">Tier 1 &middot; 1-Hop</span>
+                <span class="mcq-motif">rel (relation)</span>
+              </div>
+              <p class="mcq-q">What does the baby in pink outfit do with the white fluffy dog?</p>
+              <div class="mcq-opts">
+                <div class="mcq-opt correct">A. crawls toward &#10003;</div>
+                <div class="mcq-opt">B. pets</div>
+                <div class="mcq-opt">C. helps</div>
+                <div class="mcq-opt">D. crawls away from</div>
+              </div>
+              <p class="mcq-grounding">
+                Grounded on fine card <code>F1&middot;C3 (18&ndash;28s)</code> via directed <code>acts_on</code> edge (<code>baby &rarr; crawls toward &rarr; dog</code>); distractors mined from competing predicates in G<sub>V</sub>.
+              </p>
+            </div>
+
+            <div class="mcq-card t2">
+              <div class="mcq-head">
+                <span class="mcq-tier">Tier 2 &middot; 2-Hop</span>
+                <span class="mcq-motif">post (act_after)</span>
+              </div>
+              <p class="mcq-q">After the baby in pink outfit crawls on floor, what do they do to the white fluffy dog?</p>
+              <div class="mcq-opts">
+                <div class="mcq-opt">A. helps the baby in pink outfit</div>
+                <div class="mcq-opt">B. crawls away from the white fluffy dog</div>
+                <div class="mcq-opt correct">C. crawls toward the white fluffy dog &#10003;</div>
+                <div class="mcq-opt">D. pets the white fluffy dog</div>
+              </div>
+              <p class="mcq-grounding">
+                Follows persistent entity edge <code>same_cand</code> across earlier crawling event into the subsequent <code>acts_on</code> interaction with <code>dog</code> on <code>F1&middot;C3</code>.
+              </p>
+            </div>
+
+            <div class="mcq-card t3">
+              <div class="mcq-head">
+                <span class="mcq-tier">Tier 3 &middot; &ge;3-Hop</span>
+                <span class="mcq-motif">btw (between)</span>
+              </div>
+              <p class="mcq-q">What happens between man in orange sweater bends to help baby crawl and baby in pink outfit crawls away from dog?</p>
+              <div class="mcq-opts">
+                <div class="mcq-opt correct">A. baby in pink outfit crawls toward toy bottles &#10003;</div>
+                <div class="mcq-opt">B. A man helps a baby crawl. The baby crawls away</div>
+                <div class="mcq-opt">C. Baby crawls toward toy bottles. A white dog approaches</div>
+                <div class="mcq-opt">D. Baby crawls toward playpen. Dog follows</div>
+              </div>
+              <p class="mcq-grounding">
+                Compiled from chronological triplet <code>C1 &rarr; C2 &rarr; C4</code> along <code>before</code> edges; distractors sampled from outside the target intermediate event span.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="results">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Experiments</span>
+          <h2 class="section-title">Quantitative Results</h2>
+          <p class="section-desc">Evaluated across five long-video benchmarks (Full <strong>F</strong>) and four shortcut-filtered Video-Oasis subsets (<strong>O</strong>) under a matched 32-frame input budget.</p>
+        </div>
+
+        <div class="tabs-bar" role="tablist" aria-label="Result tables">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-vl8b">Qwen3-VL-8B (Table 1)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-qwen35">Qwen3.5-9B &amp; 27B (Table 2)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-ablation">Ablations &amp; Mechanism (Table 3)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-motifs">11-Motif Taxonomy (Appendix)</button>
+        </div>
+
+        <!-- Tab 1: Qwen3-VL-8B Table 1 -->
+        <div class="tab-panel active" id="tab-vl8b" role="tabpanel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Method</th>
+                    <th rowspan="2">Round</th>
+                    <th colspan="2">VideoMME-Long</th>
+                    <th colspan="2">Video-Holmes</th>
+                    <th colspan="2">LongVideoBench</th>
+                    <th colspan="2">LVBench</th>
+                    <th>MLVU</th>
+                    <th colspan="2">Average</th>
+                  </tr>
+                  <tr class="subhead">
+                    <th>F</th><th>O</th>
+                    <th>F</th><th>O</th>
+                    <th>F</th><th>O</th>
+                    <th>F</th><th>O</th>
+                    <th>F</th>
+                    <th>F</th><th>O</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>32-frame Base</strong></td>
+                    <td class="muted-cell">Base</td>
+                    <td>55.70</td><td>27.63</td>
+                    <td>41.45</td><td>19.62</td>
+                    <td>59.80</td><td>32.35</td>
+                    <td>39.98</td><td>24.01</td>
+                    <td>64.14</td>
+                    <td>52.21</td><td>25.90</td>
+                  </tr>
+
+                  <tr class="group-row"><td colspan="13">Agent Harness Self-Improvement Baselines (Reference, Multi-Call Search)</td></tr>
+                  <tr>
+                    <td>Video-RSI</td>
+                    <td class="muted-cell">Final</td>
+                    <td>42.11</td><td>19.39</td>
+                    <td>31.03</td><td>17.95</td>
+                    <td>47.34</td><td>24.68</td>
+                    <td>36.09</td><td>25.00</td>
+                    <td>55.89</td>
+                    <td>42.49 <span class="delta-neg">(-9.72)</span></td>
+                    <td>21.76 <span class="delta-neg">(-4.14)</span></td>
+                  </tr>
+                  <tr>
+                    <td>VHRSI</td>
+                    <td class="muted-cell">Final</td>
+                    <td>52.67</td><td>26.24</td>
+                    <td>41.97</td><td>23.90</td>
+                    <td>66.87</td><td>44.01</td>
+                    <td>47.45</td><td>33.24</td>
+                    <td>71.76</td>
+                    <td>56.14 <span class="delta-pos">(+3.93)</span></td>
+                    <td>31.85 <span class="delta-pos">(+5.95)</span></td>
+                  </tr>
+
+                  <tr class="group-row"><td colspan="13">Parametric Model Self-Evolution Baselines (32-Frame Matched)</td></tr>
+                  <tr>
+                    <td>VisPlay</td><td>R1</td>
+                    <td>55.56</td><td>27.76</td><td>41.15</td><td>18.79</td><td>60.58</td><td>31.86</td><td>40.35</td><td>24.46</td><td>64.26</td>
+                    <td>52.38 <span class="delta-pos">(+0.17)</span></td><td>25.72 <span class="delta-neg">(-0.18)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">VisPlay</td><td>R2</td>
+                    <td>55.67</td><td>27.00</td><td>41.26</td><td>18.68</td><td>59.69</td><td>31.12</td><td>40.35</td><td>24.46</td><td>64.54</td>
+                    <td>52.30 <span class="delta-pos">(+0.09)</span></td><td>25.32 <span class="delta-neg">(-0.58)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">VisPlay</td><td>R3</td>
+                    <td>55.78</td><td>28.14</td><td>41.86</td><td>19.31</td><td>59.99</td><td>31.31</td><td>40.35</td><td>23.78</td><td>64.44</td>
+                    <td>52.48 <span class="delta-pos">(+0.27)</span></td><td>25.64 <span class="delta-neg">(-0.26)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">VisPlay</td><td>R4</td>
+                    <td>55.67</td><td>27.00</td><td>41.21</td><td>18.68</td><td>60.51</td><td>31.86</td><td>40.22</td><td>23.65</td><td class="best">64.90</td>
+                    <td>52.50 <span class="delta-pos">(+0.29)</span></td><td>25.30 <span class="delta-neg">(-0.60)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">VisPlay</td><td>R5</td>
+                    <td>55.78</td><td>28.14</td><td>41.10</td><td>18.79</td><td>60.28</td><td>31.31</td><td>40.41</td><td>23.65</td><td>64.63</td>
+                    <td>52.44 <span class="delta-pos">(+0.23)</span></td><td>25.47 <span class="delta-neg">(-0.43)</span></td>
+                  </tr>
+
+                  <tr class="sep-top">
+                    <td>Video-Zero</td><td>R1</td>
+                    <td>55.33</td><td>28.26</td><td>41.88</td><td>19.31</td><td>60.73</td><td>32.11</td><td>39.88</td><td>24.64</td><td>63.94</td>
+                    <td>52.35 <span class="delta-pos">(+0.14)</span></td><td>26.08 <span class="delta-pos">(+0.18)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Video-Zero</td><td>R2</td>
+                    <td>55.41</td><td>28.39</td><td>41.79</td><td>19.52</td><td>60.51</td><td>31.92</td><td>39.47</td><td>23.96</td><td>64.08</td>
+                    <td>52.25 <span class="delta-pos">(+0.04)</span></td><td>25.95 <span class="delta-pos">(+0.05)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Video-Zero</td><td>R3</td>
+                    <td>54.89</td><td>27.50</td><td>41.26</td><td>19.03</td><td>60.63</td><td>31.80</td><td>39.62</td><td>23.65</td><td>63.91</td>
+                    <td>52.06 <span class="delta-neg">(-0.15)</span></td><td>25.50 <span class="delta-neg">(-0.40)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Video-Zero</td><td>R4</td>
+                    <td>55.26</td><td>28.52</td><td>41.52</td><td>19.55</td><td>60.68</td><td>31.74</td><td>39.42</td><td>23.33</td><td>64.00</td>
+                    <td>52.18 <span class="delta-neg">(-0.03)</span></td><td>25.79 <span class="delta-neg">(-0.11)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Video-Zero</td><td>R5</td>
+                    <td>55.26</td><td>28.26</td><td>41.14</td><td>19.00</td><td>60.66</td><td>31.86</td><td>39.23</td><td>23.74</td><td>63.85</td>
+                    <td>52.03 <span class="delta-neg">(-0.18)</span></td><td>25.72 <span class="delta-neg">(-0.18)</span></td>
+                  </tr>
+
+                  <tr class="ours-row sep-top">
+                    <td>CAMEL (Ours)</td><td>R1</td>
+                    <td class="best">56.07</td><td>28.14</td><td class="best">42.51</td><td>20.01</td><td>60.63</td><td>32.41</td><td>39.77</td><td>23.92</td><td>63.77</td>
+                    <td>52.55 <span class="delta-pos">(+0.34)</span></td><td>26.12 <span class="delta-pos">(+0.22)</span></td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>CAMEL (Ours)</td><td>R2</td>
+                    <td>55.74</td><td>28.64</td><td>42.39</td><td>20.08</td><td>60.56</td><td>31.61</td><td>39.88</td><td>24.10</td><td>63.81</td>
+                    <td>52.48 <span class="delta-pos">(+0.27)</span></td><td>26.11 <span class="delta-pos">(+0.21)</span></td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>CAMEL (Ours)</td><td>R3</td>
+                    <td>55.56</td><td class="best">29.53</td><td>42.48</td><td>20.49</td><td>60.66</td><td>32.78</td><td>40.24</td><td>25.05</td><td>64.40</td>
+                    <td>52.67 <span class="delta-pos">(+0.46)</span></td><td>26.96 <span class="delta-pos">(+1.06)</span></td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>CAMEL (Ours)</td><td>R4</td>
+                    <td>55.63</td><td>29.40</td><td>42.44</td><td>20.60</td><td class="best">60.78</td><td class="best">33.03</td><td class="best">40.65</td><td>25.45</td><td>64.41</td>
+                    <td class="best">52.78 <span class="delta-pos">(+0.57)</span></td><td>27.12 <span class="delta-pos">(+1.22)</span></td>
+                  </tr>
+                  <tr class="ours-peak">
+                    <td>CAMEL (Ours)</td><td>R5</td>
+                    <td>55.48</td><td class="best">29.53</td><td>42.35</td><td class="best">20.84</td><td>60.50</td><td>32.90</td><td>40.63</td><td class="best">25.54</td><td>64.40</td>
+                    <td>52.67 <span class="delta-pos">(+0.46)</span></td><td class="best">27.20 <span class="delta-pos">(+1.30)</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <strong>Table 1.</strong> Full (<strong>F</strong>) and Video-Oasis (<strong>O</strong>) evaluation on <strong>Qwen3-VL-8B-Instruct</strong>. All baselines are reproduced on the same 600 unlabeled Open-o3-Video clips; <strong>bold</strong> denotes the best among 32-frame methods. CAMEL outperforms Video-Zero and VisPlay on both F and O averages across all five rounds.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Qwen3.5-9B & 27B -->
+        <div class="tab-panel" id="tab-qwen35" role="tabpanel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic">
+                <thead>
+                  <tr>
+                    <th rowspan="2">Backbone</th>
+                    <th rowspan="2">Round</th>
+                    <th colspan="2">VideoMME-Long</th>
+                    <th colspan="2">Video-Holmes</th>
+                    <th colspan="2">LongVideoBench</th>
+                    <th colspan="2">LVBench</th>
+                    <th>MLVU</th>
+                    <th colspan="2">Average</th>
+                  </tr>
+                  <tr class="subhead">
+                    <th>F</th><th>O</th>
+                    <th>F</th><th>O</th>
+                    <th>F</th><th>O</th>
+                    <th>F</th><th>O</th>
+                    <th>F</th>
+                    <th>F</th><th>O</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Qwen3.5-9B</strong></td><td class="muted-cell">Base</td>
+                    <td>56.67</td><td>31.43</td><td>47.09</td><td class="best">33.61</td><td>60.71</td><td>40.45</td><td>39.90</td><td>29.14</td><td>61.27</td>
+                    <td>53.13</td><td>33.66</td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>Qwen3.5-9B (CAMEL)</td><td>R1</td>
+                    <td>57.44</td><td>29.28</td><td class="best">47.69</td><td>31.52</td><td class="best">66.19</td><td class="best">45.49</td><td>42.54</td><td>28.38</td><td>65.41</td>
+                    <td class="best">55.85 <span class="delta-pos">(+2.72)</span></td><td>33.67 <span class="delta-pos">(+0.01)</span></td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>Qwen3.5-9B (CAMEL)</td><td>R2</td>
+                    <td>56.00</td><td>29.28</td><td class="best">47.69</td><td>30.90</td><td>64.62</td><td>42.91</td><td>40.80</td><td>26.35</td><td class="best">66.84</td>
+                    <td>55.19 <span class="delta-pos">(+2.06)</span></td><td>32.36 <span class="delta-neg">(-1.30)</span></td>
+                  </tr>
+                  <tr class="ours-peak">
+                    <td>Qwen3.5-9B (CAMEL)</td><td>R3</td>
+                    <td class="best">58.33</td><td class="best">33.46</td><td>46.98</td><td>29.96</td><td>64.32</td><td>43.46</td><td class="best">43.64</td><td class="best">30.54</td><td>65.36</td>
+                    <td>55.73 <span class="delta-pos">(+2.60)</span></td><td class="best">34.36 <span class="delta-pos">(+0.70)</span></td>
+                  </tr>
+
+                  <tr class="sep-top">
+                    <td><strong>Qwen3.5-27B</strong></td><td class="muted-cell">Base</td>
+                    <td>62.93</td><td>38.15</td><td>52.73</td><td class="best">38.80</td><td>65.17</td><td>45.00</td><td>43.71</td><td class="best">31.62</td><td>65.27</td>
+                    <td>57.96</td><td>38.39</td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>Qwen3.5-27B (CAMEL)</td><td>R1</td>
+                    <td class="best">64.78</td><td class="best">42.97</td><td>51.99</td><td>37.79</td><td>65.74</td><td>43.46</td><td>43.12</td><td>30.54</td><td>66.79</td>
+                    <td>58.48 <span class="delta-pos">(+0.52)</span></td><td>38.69 <span class="delta-pos">(+0.30)</span></td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>Qwen3.5-27B (CAMEL)</td><td>R2</td>
+                    <td>62.11</td><td>39.54</td><td class="best">53.84</td><td>38.73</td><td class="best">66.49</td><td>44.94</td><td class="best">44.35</td><td>31.22</td><td>68.22</td>
+                    <td class="best">59.00 <span class="delta-pos">(+1.04)</span></td><td>38.61 <span class="delta-pos">(+0.22)</span></td>
+                  </tr>
+                  <tr class="ours-peak">
+                    <td>Qwen3.5-27B (CAMEL)</td><td>R3</td>
+                    <td>63.67</td><td>42.59</td><td>51.88</td><td>37.58</td><td>65.52</td><td class="best">45.49</td><td>44.16</td><td>30.81</td><td class="best">68.68</td>
+                    <td>58.78 <span class="delta-pos">(+0.82)</span></td><td class="best">39.12 <span class="delta-pos">(+0.73)</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <strong>Table 2.</strong> Multi-round self-evolution on <strong>Qwen3.5-9B</strong> and <strong>Qwen3.5-27B</strong> (3 rounds, 600 unlabeled LLaVA-Video-178K / CG-Bench clips). <strong>Bold</strong> indicates the best score per backbone. Both scales improve full-benchmark average across all three rounds and reach their Video-Oasis peak at R3.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Ablations & Mechanism -->
+        <div class="tab-panel" id="tab-ablation" role="tabpanel">
+          <div class="figure-card ablation-fig">
+            <div class="figure-wrap" data-lightbox="html/ablation_qwen3vl_radar11.png">
+              <img src="html/ablation_qwen3vl_radar11.png" alt="Mechanism analysis of CAMEL on Qwen3-VL-8B-Instruct: 11-family quota ratio radar, nominal vs audited distortion, and D_val plus Video-Oasis trajectory across R1 to R5.">
+              <span class="zoom-hint">Click to expand</span>
+            </div>
+            <p class="figure-caption">
+              <strong>Figure 2. Mechanism analysis on Qwen3-VL-8B-Instruct.</strong>
+              <strong>(a)</strong> 11-family quota ratio vs. w/o Diag. shows D<sub>val</sub> routing suppresses over-abundant <code>det</code>, contracts mastered <code>cnt</code> after R1, and expands multi-hop motifs (<code>fst</code>, <code>nxt</code>, <code>ord</code>, <code>btw</code>).
+              <strong>(b)</strong> Semantic auditing of w/o KG exposes <em>label disguise</em>, collapsing nominal Tier-3 (9.4%) to 2.1% true Tier-3.
+              <strong>(c)</strong> Full CAMEL peaks at R5 in both &Delta;D<sub>val</sub> (+14.7pp) and Video-Oasis average (27.20%).
+            </p>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic" style="min-width: 680px;">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Round</th>
+                    <th>VideoMME-Long (O)</th>
+                    <th>Video-Holmes (O)</th>
+                    <th>LongVideoBench (O)</th>
+                    <th>LVBench (O)</th>
+                    <th>Video-Oasis Avg.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Base</strong></td><td class="muted-cell">&ndash;</td>
+                    <td>27.63</td><td>19.62</td><td>32.35</td><td>24.01</td><td>25.90</td>
+                  </tr>
+
+                  <tr class="ours-row sep-top">
+                    <td>CAMEL (Full)</td><td>R1</td>
+                    <td>28.14</td><td>20.01</td><td>32.41</td><td>23.92</td><td>26.12 <span class="delta-pos">(+0.22)</span></td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>CAMEL (Full)</td><td>R2</td>
+                    <td>28.64</td><td>20.08</td><td>31.61</td><td>24.10</td><td>26.11 <span class="delta-pos">(+0.21)</span></td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>CAMEL (Full)</td><td>R3</td>
+                    <td>29.53</td><td>20.49</td><td>32.78</td><td>25.05</td><td>26.96 <span class="delta-pos">(+1.06)</span></td>
+                  </tr>
+                  <tr class="ours-row">
+                    <td>CAMEL (Full)</td><td>R4</td>
+                    <td>29.40</td><td>20.60</td><td class="best">33.03</td><td>25.45</td><td>27.12 <span class="delta-pos">(+1.22)</span></td>
+                  </tr>
+                  <tr class="ours-peak">
+                    <td>CAMEL (Full)</td><td>R5</td>
+                    <td>29.53</td><td class="best">20.84</td><td>32.90</td><td class="best">25.54</td><td class="best">27.20 <span class="delta-pos">(+1.30)</span></td>
+                  </tr>
+
+                  <tr class="sep-top">
+                    <td>w/o Diag.</td><td>R1</td>
+                    <td>27.38</td><td>18.79</td><td>30.57</td><td>24.05</td><td>25.20 <span class="delta-neg">(-0.70)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o Diag.</td><td>R2</td>
+                    <td>27.38</td><td>18.58</td><td>31.49</td><td>22.70</td><td>25.04 <span class="delta-neg">(-0.86)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o Diag.</td><td>R3</td>
+                    <td>28.52</td><td>19.00</td><td>30.94</td><td>23.51</td><td>25.49 <span class="delta-neg">(-0.41)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o Diag.</td><td>R4</td>
+                    <td>29.66</td><td>19.00</td><td>30.94</td><td>22.84</td><td>25.61 <span class="delta-neg">(-0.29)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o Diag.</td><td>R5</td>
+                    <td>28.52</td><td>18.89</td><td>30.76</td><td>22.03</td><td>25.05 <span class="delta-neg">(-0.85)</span></td>
+                  </tr>
+
+                  <tr class="sep-top">
+                    <td>w/o KG</td><td>R1</td>
+                    <td>27.76</td><td>19.94</td><td>32.04</td><td>24.19</td><td>25.98 <span class="delta-pos">(+0.08)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o KG</td><td>R2</td>
+                    <td>28.14</td><td>19.21</td><td>32.04</td><td>25.27</td><td>26.17 <span class="delta-pos">(+0.27)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o KG</td><td>R3</td>
+                    <td>29.28</td><td>18.89</td><td>31.86</td><td>25.27</td><td>26.33 <span class="delta-pos">(+0.43)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o KG</td><td>R4</td>
+                    <td>27.00</td><td>19.83</td><td>32.78</td><td>25.41</td><td>26.26 <span class="delta-pos">(+0.36)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o KG</td><td>R5</td>
+                    <td>27.00</td><td>20.67</td><td>31.49</td><td>24.86</td><td>26.01 <span class="delta-pos">(+0.11)</span></td>
+                  </tr>
+
+                  <tr class="sep-top">
+                    <td>w/o All</td><td>R1</td>
+                    <td>28.90</td><td>18.06</td><td>30.57</td><td>23.38</td><td>25.23 <span class="delta-neg">(-0.67)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o All</td><td>R2</td>
+                    <td class="best">30.04</td><td>18.79</td><td>30.76</td><td>23.38</td><td>25.74 <span class="delta-neg">(-0.16)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o All</td><td>R3</td>
+                    <td>28.90</td><td>18.79</td><td>30.02</td><td>22.97</td><td>25.17 <span class="delta-neg">(-0.73)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o All</td><td>R4</td>
+                    <td>27.00</td><td>19.62</td><td>29.28</td><td>24.05</td><td>24.99 <span class="delta-neg">(-0.91)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">w/o All</td><td>R5</td>
+                    <td>25.86</td><td>18.27</td><td>31.68</td><td>24.86</td><td>25.17 <span class="delta-neg">(-0.73)</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <strong>Table 3.</strong> Component ablations on Video-Oasis subsets (<strong>Qwen3-VL-8B-Instruct</strong>, R1&ndash;R5). <strong>w/o Diag.</strong> removes blind probing and deficit routing; <strong>w/o KG</strong> replaces ST-KG synthesis with free-form generation; <strong>w/o All</strong> removes both.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: 11-Motif Taxonomy -->
+        <div class="tab-panel" id="tab-motifs" role="tabpanel">
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="academic wrap-cells">
+                <thead>
+                  <tr>
+                    <th>Tier</th>
+                    <th>Paper</th>
+                    <th>Code</th>
+                    <th>ST-KG Subgraph Evidence</th>
+                    <th>Compiled Question Stem Template</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong style="color:var(--t1)">Tier 1 (1-Hop)</strong></td>
+                    <td><code>det</code></td><td><code>detail</code></td>
+                    <td>Atomic visual fact node on a single fine event card</td>
+                    <td>Observer-grounded fact query anchored to P (e.g., <em>&ldquo;What is P holding/wearing?&rdquo;</em>)</td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Tier 1 (1-Hop)</td>
+                    <td><code>with</code></td><td><code>with</code></td>
+                    <td>Intra-scene co-occurrence edge E<sub>co</sub> within an anchored event</td>
+                    <td><em>&ldquo;Who/What is with P at S (or when P does A)?&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Tier 1 (1-Hop)</td>
+                    <td><code>rel</code></td><td><code>relation</code></td>
+                    <td>Directed interaction edge E<sub>act</sub> (P<sub>1</sub> &rarr; P<sub>2</sub>) in one event</td>
+                    <td><em>&ldquo;What does P<sub>1</sub> do with P<sub>2</sub>?&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Tier 1 (1-Hop)</td>
+                    <td><code>cnt</code></td><td><code>count</code></td>
+                    <td>Intra-event entity count group (N &ge; 2), adjacent distractors (N &plusmn; 1, 2)</td>
+                    <td><em>&ldquo;How many [entity class] are shown at S?&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Tier 1 (1-Hop)</td>
+                    <td><code>wcnt</code></td><td><code>count_far</code></td>
+                    <td>Intra-event entity count group (N &ge; 2), wide-margin options (|&Delta;| &ge; 3)</td>
+                    <td><em>&ldquo;How many [entity class] are shown (at S)?&rdquo;</em></td>
+                  </tr>
+
+                  <tr class="sep-top">
+                    <td><strong style="color:var(--t2)">Tier 2 (2-Hop)</strong></td>
+                    <td><code>fst</code></td><td><code>first</code></td>
+                    <td>Temporal debut order across 4 distinct graph entities</td>
+                    <td><em>&ldquo;Who/Which out of these options appears first in the video?&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Tier 2 (2-Hop)</td>
+                    <td><code>nxt</code></td><td><code>later</code></td>
+                    <td>Identity persistence edge E<sub>id</sub> linking P across c<sub>i</sub> &rarr; c<sub>j</sub></td>
+                    <td><em>&ldquo;After P does A, what do they do (or what happens to it) next?&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Tier 2 (2-Hop)</td>
+                    <td><code>chg</code></td><td><code>change</code></td>
+                    <td>Identity edge E<sub>id</sub> (c<sub>i</sub> &rarr; c<sub>j</sub>) + atomic visual fact in later event c<sub>j</sub></td>
+                    <td><em>&ldquo;After P does A, [late visual fact query in c<sub>j</sub>]?&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Tier 2 (2-Hop)</td>
+                    <td><code>post</code></td><td><code>act_after</code></td>
+                    <td>Identity edge E<sub>id</sub> (c<sub>i</sub> &rarr; c<sub>j</sub>) + directed interaction edge E<sub>act</sub> in c<sub>j</sub></td>
+                    <td><em>&ldquo;After P does A, what do they do to O?&rdquo;</em></td>
+                  </tr>
+
+                  <tr class="sep-top">
+                    <td><strong style="color:var(--t3)">Tier 3 (&ge;3-Hop)</strong></td>
+                    <td><code>ord</code></td><td><code>order</code></td>
+                    <td>Chronological chain c<sub>i1</sub> &rarr; c<sub>i2</sub> &rarr; c<sub>i3</sub> along E<sub>temp</sub></td>
+                    <td><em>&ldquo;What is the correct order of these events: 1. E<sub>&pi;1</sub> 2. E<sub>&pi;2</sub> 3. E<sub>&pi;3</sub>?&rdquo;</em></td>
+                  </tr>
+                  <tr>
+                    <td class="muted-cell">Tier 3 (&ge;3-Hop)</td>
+                    <td><code>btw</code></td><td><code>between</code></td>
+                    <td>Chronological triplet c<sub>i1</sub> &rarr; c<sub>i2</sub> &rarr; c<sub>i3</sub> along E<sub>temp</sub></td>
+                    <td><em>&ldquo;What happens between E<sub>1</sub> and E<sub>3</sub>?&rdquo;</em></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <strong>Appendix Table.</strong> Complete 11-motif taxonomy across three hop tiers, including the paper abbreviations and released code field names (<code>train/gen/selfevo/family_mapping.json</code>).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resources & Quick Run -->
+    <section id="resources" class="alt">
+      <div class="container-narrow">
+        <div class="section-head">
+          <span class="section-kicker">Release &amp; Usage</span>
+          <h2 class="section-title">Open-Source Artifacts &amp; Evaluation</h2>
+        </div>
+
+        <div class="resources-grid">
+          <a class="res-card" href="https://github.com/harry0021/CAMEL" target="_blank" rel="noopener">
+            <div class="res-title">
+              <span>Code &amp; Pipelines</span>
+              <span>&nearr;</span>
+            </div>
+            <p>Two-pass ST-KG builder, 11-motif compiler, zero-frame blind probe, VERL GRPO launcher, and <code>eval_dalign.py</code>.</p>
+            <span class="res-link-text">harry0021/CAMEL</span>
+          </a>
+
+          <a class="res-card" href="https://huggingface.co/Harry0021/CAMEL" target="_blank" rel="noopener">
+            <div class="res-title">
+              <span>Model Checkpoints</span>
+              <span>&nearr;</span>
+            </div>
+            <p>Five recursive rounds of self-evolved Qwen3-VL-8B-Instruct checkpoints (R1&ndash;R5) hosted on Hugging Face.</p>
+            <span class="res-link-text">Harry0021/CAMEL</span>
+          </a>
+
+          <a class="res-card" href="Appendix.pdf" target="_blank" rel="noopener">
+            <div class="res-title">
+              <span>Supplementary PDF</span>
+              <span>&nearr;</span>
+            </div>
+            <p>Formal 11-family motif specifications, observation prompts, GRPO hyperparameters, and 5-round diagnostic tables.</p>
+            <span class="res-link-text">Appendix.pdf</span>
+          </a>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>Quick Evaluation (3-seed official protocol &middot; videomme-long / videoholmes / longvideobench / mlvu / lvbench)</span>
+            <button class="copy-btn" id="copy-cmd" type="button">Copy</button>
+          </div>
+          <pre class="code-body" id="eval-cmd">python eval_dalign.py --dataset mlvu --model /path/to/checkpoint --out ./results \
+    --official --seeds 1111,2222,3333</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>CAMEL &middot; Capability-Aware Motif Self-Evolution for Video LLMs</span>
+      <div class="footer-links">
+        <a href="https://github.com/harry0021/CAMEL" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/Harry0021/CAMEL" target="_blank" rel="noopener">Checkpoints</a>
+        <a href="Appendix.pdf" target="_blank" rel="noopener">Appendix</a>
+        <a href="stkg_example.pdf" target="_blank" rel="noopener">ST-KG PDF</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close preview">&times;</button>
+    <img id="lightbox-img" src="" alt="Expanded view">
+  </div>
+
+<script>
+  // Results Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabBtns.forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === target));
+    });
+  });
+
+  // Lightbox Preview
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxClose = document.getElementById('lightbox-close');
+
+  function openLightbox(src, alt) {
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || 'Expanded preview';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('[data-lightbox]').forEach(el => {
+    el.addEventListener('click', () => {
+      const src = el.dataset.lightbox;
+      const img = el.tagName === 'IMG' ? el : el.querySelector('img');
+      openLightbox(src, img ? img.alt : '');
+    });
+  });
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox || e.target === lightboxClose) closeLightbox();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+
+  // Copy Command
+  const copyBtn = document.getElementById('copy-cmd');
+  const evalCmd = document.getElementById('eval-cmd');
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(evalCmd.textContent.trim());
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = evalCmd.textContent.trim();
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    copyBtn.textContent = 'Copied!';
+    copyBtn.classList.add('copied');
+    setTimeout(() => {
+      copyBtn.textContent = 'Copy';
+      copyBtn.classList.remove('copied');
+    }, 1800);
+  });
+
+  // Navbar ScrollSpy
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+  const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+      }
+    });
+  }, { rootMargin: '-25% 0px -65% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
