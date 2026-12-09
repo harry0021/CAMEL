@@ -2,6 +2,8 @@
 
 CAMEL is a closed-loop self-evolution framework for video large language models. It uses only unlabeled videos. Task construction and capability diagnosis share one space of spatio-temporal graph motifs, so each round of supervision is steered toward the structures the current policy has not yet mastered.
 
+Paper: [arXiv:2612.12962](https://arxiv.org/abs/2612.12962) · Project page: [harry0021.github.io/CAMEL](https://harry0021.github.io/CAMEL/) · Weights: [huggingface.co/Harry0021/CAMEL](https://huggingface.co/Harry0021/CAMEL)
+
 <p align="center">
   <img src="CAMEL_main.png" alt="CAMEL overview: two-pass ST-KG construction, motif-wise diagnosis, deficit-guided question compilation, and graph-verified GRPO." width="100%">
 </p>
@@ -26,3 +28,14 @@ python eval_dalign.py --dataset mlvu --model /path/to/checkpoint --out ./results
 ```
 
 `DATASET` can be `videomme-long`, `videoholmes`, `longvideobench`, `mlvu`, or `lvbench`. `--greedy` is the deterministic single pass.
+
+## Citation
+
+```bibtex
+@article{sun2026camel,
+  title={CAMEL: Capability-Aware Motif Self-Evolution for Video LLMs},
+  author={Sun, Yuchen and Cheng, Siyuan and Chen, Shi-Zhe and Qin, Yixin and Wang, Yifan and Luo, Jinwen and Tian, Bozhong and Wei, Zheng and Xi, Wei},
+  journal={arXiv preprint arXiv:2612.12962},
+  year={2026}
+}
+```
