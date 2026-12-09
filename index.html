@@ -231,10 +231,47 @@
   }
   .hero-subtitle {
     max-width: 760px;
-    margin: 0 auto 26px;
-    font-size: 17px;
+    margin: 0 auto 24px;
+    font-size: 16.5px;
     color: var(--ink-2);
     line-height: 1.6;
+  }
+  .authors {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 20px;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 auto 10px;
+    max-width: 880px;
+  }
+  .author sup {
+    font-size: 11px;
+    color: var(--brand);
+    font-weight: 700;
+    margin-left: 2px;
+  }
+  .affiliations {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 22px;
+    font-size: 15px;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+  .affiliations sup {
+    font-size: 11px;
+    color: var(--brand);
+    font-weight: 700;
+    margin-right: 2px;
+  }
+  .author-notes {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 18px;
   }
 
   /* Action Pill Buttons */
@@ -1102,7 +1139,7 @@
         <a href="#resources">Resources</a>
       </nav>
       <div class="nav-actions">
-        <a class="nav-icon-btn is-placeholder" href="#" aria-disabled="true" tabindex="-1" title="arXiv link coming soon">Paper (TBD)</a>
+        <a class="nav-icon-btn" href="https://arxiv.org/pdf/2612.12962" target="_blank" rel="noopener">Paper</a>
         <a class="nav-icon-btn" href="https://huggingface.co/Harry0021/CAMEL" target="_blank" rel="noopener">Weights</a>
       </div>
     </div>
@@ -1114,23 +1151,48 @@
       <div class="container hero-inner">
         <div class="venue-pill">
           <span class="venue-dot"></span>
-          <span>Closed-Loop Video Self-Evolution &middot; Unlabeled Videos Only</span>
+          <span>arXiv:2612.12962 &middot; cs.CV &middot; Dec 2026</span>
         </div>
 
         <h1 class="paper-title">
           <span class="title-accent">CAMEL</span>: Capability-Aware Motif Self-Evolution for Video LLMs
         </h1>
 
+        <div class="authors">
+          <span class="author">Yuchen Sun<sup>1,2*</sup></span>
+          <span class="author">Siyuan Cheng<sup>2*</sup></span>
+          <span class="author">Shi-Zhe Chen<sup>2&dagger;&ddagger;</sup></span>
+          <span class="author">Yixin Qin<sup>2</sup></span>
+          <span class="author">Yifan Wang<sup>2</sup></span>
+          <span class="author">Jinwen Luo<sup>3</sup></span>
+          <span class="author">Bozhong Tian<sup>4</sup></span>
+          <span class="author">Zheng Wei<sup>2&dagger;</sup></span>
+          <span class="author">Wei Xi<sup>1&dagger;</sup></span>
+        </div>
+        <div class="affiliations">
+          <span><sup>1</sup>Xi&rsquo;an Jiaotong University</span>
+          <span><sup>2</sup>Tencent PCG</span>
+          <span><sup>3</sup>Tencent CSIG</span>
+          <span><sup>4</sup>Tencent WXG</span>
+        </div>
+        <div class="author-notes">
+          * Equal contribution &nbsp;&middot;&nbsp; &dagger; Corresponding author &nbsp;&middot;&nbsp; &ddagger; Project lead
+        </div>
+
         <p class="hero-subtitle">
           A closed-loop self-evolution framework that unifies spatio-temporal task construction and fine-grained capability diagnosis over 11 shared graph motifs&mdash;improving Video LLMs across recursive rounds without external teachers or human annotations.
         </p>
 
         <div class="cta-row">
-          <a class="btn is-placeholder" href="#" aria-disabled="true" tabindex="-1" title="arXiv link coming soon">
+          <a class="btn btn-primary" href="https://arxiv.org/abs/2612.12962" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            Paper (arXiv &middot; Coming Soon)
+            arXiv
           </a>
-          <a class="btn btn-primary" href="https://github.com/harry0021/CAMEL" target="_blank" rel="noopener">
+          <a class="btn" href="https://arxiv.org/pdf/2612.12962" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            PDF
+          </a>
+          <a class="btn" href="https://github.com/harry0021/CAMEL" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>
             Code
           </a>
@@ -1138,13 +1200,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
             Checkpoints (HF)
           </a>
-          <a class="btn" href="#examples">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M9 6h6M7.5 8.5 10.5 15.5M16.5 8.5 13.5 15.5"/></svg>
-            ST-KG Example
-          </a>
-          <a class="btn" href="#results">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            Results
+          <a class="btn" href="#citation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            BibTeX
           </a>
         </div>
 
@@ -1865,23 +1923,36 @@
             <span class="res-link-text">Harry0021/CAMEL</span>
           </a>
 
-          <a class="res-card is-placeholder" href="#" aria-disabled="true" tabindex="-1" title="arXiv link coming soon">
+          <a class="res-card" href="https://arxiv.org/abs/2612.12962" target="_blank" rel="noopener">
             <div class="res-title">
               <span>Paper (arXiv)</span>
               <span>&nearr;</span>
             </div>
-            <p>Full paper and supplementary material on arXiv, covering ST-KG construction, 11-motif formal specs, and multi-scale evaluations.</p>
-            <span class="res-link-text">arXiv: coming soon</span>
+            <p>Full paper and appendix on arXiv, covering ST-KG construction, 11-motif formal specs, and multi-scale evaluations.</p>
+            <span class="res-link-text">arXiv:2612.12962</span>
           </a>
         </div>
 
-        <div class="code-card">
+        <div class="code-card" style="margin-bottom: 18px;">
           <div class="code-head">
             <span>Quick Evaluation (3-seed official protocol &middot; videomme-long / videoholmes / longvideobench / mlvu / lvbench)</span>
-            <button class="copy-btn" id="copy-cmd" type="button">Copy</button>
+            <button class="copy-btn" data-copy="eval-cmd" type="button">Copy</button>
           </div>
           <pre class="code-body" id="eval-cmd">python eval_dalign.py --dataset mlvu --model /path/to/checkpoint --out ./results \
     --official --seeds 1111,2222,3333</pre>
+        </div>
+
+        <div class="code-card" id="citation" style="scroll-margin-top: 80px;">
+          <div class="code-head">
+            <span>BibTeX</span>
+            <button class="copy-btn" data-copy="bibtex-text" type="button">Copy BibTeX</button>
+          </div>
+          <pre class="code-body" id="bibtex-text">@article{sun2026camel,
+  title={CAMEL: Capability-Aware Motif Self-Evolution for Video LLMs},
+  author={Sun, Yuchen and Cheng, Siyuan and Chen, Shi-Zhe and Qin, Yixin and Wang, Yifan and Luo, Jinwen and Tian, Bozhong and Wei, Zheng and Xi, Wei},
+  journal={arXiv preprint arXiv:2612.12962},
+  year={2026}
+}</pre>
         </div>
       </div>
     </section>
@@ -1891,7 +1962,8 @@
     <div class="container footer-inner">
       <span>CAMEL &middot; Capability-Aware Motif Self-Evolution for Video LLMs</span>
       <div class="footer-links">
-        <a class="is-placeholder" href="#" aria-disabled="true" tabindex="-1">arXiv (Coming Soon)</a>
+        <a href="https://arxiv.org/abs/2612.12962" target="_blank" rel="noopener">arXiv</a>
+        <a href="https://arxiv.org/pdf/2612.12962" target="_blank" rel="noopener">PDF</a>
         <a href="https://github.com/harry0021/CAMEL" target="_blank" rel="noopener">GitHub</a>
         <a href="https://huggingface.co/Harry0021/CAMEL" target="_blank" rel="noopener">Checkpoints</a>
         <a href="stkg_example.pdf" target="_blank" rel="noopener">ST-KG PDF</a>
@@ -1952,26 +2024,30 @@
     if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
   });
 
-  // Copy Command
-  const copyBtn = document.getElementById('copy-cmd');
-  const evalCmd = document.getElementById('eval-cmd');
-  copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(evalCmd.textContent.trim());
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = evalCmd.textContent.trim();
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    copyBtn.textContent = 'Copied!';
-    copyBtn.classList.add('copied');
-    setTimeout(() => {
-      copyBtn.textContent = 'Copy';
-      copyBtn.classList.remove('copied');
-    }, 1800);
+  // Copy Buttons (Command & BibTeX)
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    const defaultLabel = btn.textContent;
+    btn.addEventListener('click', async () => {
+      const target = document.getElementById(btn.dataset.copy);
+      if (!target) return;
+      const text = target.textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = defaultLabel;
+        btn.classList.remove('copied');
+      }, 1800);
+    });
   });
 
   // Navbar ScrollSpy
